@@ -1,0 +1,141 @@
+<resources>
+    <string name="app_name">GP Passing Data</string>
+    <string name="txt_title">Manuel Ortiz - Send a Message</string>
+    <string name="hint">Enter a message to send</string>
+    <string name="txt_title2">Manuel Ortiz - Message Received</string>
+    <string name="btn_send">Send Message</string>
+</resources>
+
+
+
+
+<style name="Base.Theme.GPPassingData" parent="Theme.Material3.DayNight">
+
+
+
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".MainActivity">
+
+    <TextView
+        android:id="@+id/txtTitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="@string/txt_title"
+        android:textAlignment="center"
+        android:textSize="34sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <EditText
+        android:id="@+id/txtEditMessage"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:ems="10"
+        android:hint="@string/hint"
+        android:inputType="text"
+        android:textSize="24sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/txtTitle" />
+
+    <Button
+        android:id="@+id/btnSend"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="@string/btn_send"
+        android:textSize="24sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/txtEditMessage" />
+
+    <ImageView
+        android:id="@+id/imageView"
+        android:layout_width="320dp"
+        android:layout_height="200dp"
+        android:contentDescription="@string/app_name"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/btnSend"
+        app:srcCompat="@drawable/img_messages_main" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+
+
+
+
+package com.example.gppassingdata
+
+import android.content.Intent
+import android.os.Bundle
+import android.widget.Button
+import android.widget.EditText
+import androidx.appcompat.app.AppCompatActivity
+
+// Manuel Ortiz - Guided Practice: Passing Data Between Activities - November 29, 2026
+class MainActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        // add the icon to the Action Bar
+        val actionBar = supportActionBar
+        actionBar!!.setIcon(R.mipmap.ic_launcher_foreground)
+        actionBar.setDisplayUseLogoEnabled(true)
+        actionBar.setDisplayShowHomeEnabled(true)
+
+        // get the text box and send message buttons
+        val tb = findViewById<EditText>(R.id.txtEditMessage)
+        val btnSend = findViewById<Button>(R.id.btnSend)
+
+        btnSend.setOnClickListener {
+            // get the text from the edit box
+            val msg = tb.text.toString()
+
+            // create an intent to send the message to the message activity
+            val i = Intent(this, MessageActivity::class.java)
+            i.putExtra("message", msg)
+            startActivity(i)
+        }
+    }
+}
+
+
+
+package com.example.gppassingdata
+
+import android.os.Bundle
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+
+// Manuel Ortiz - Guided Practice: Passing Data Between Activities - November 29, 2026
+class MessageActivity : AppCompatActivity() {
+    lateinit var txtMessage: TextView
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_message)
+
+        // add the icon to the Action Bar
+        val actionBar = supportActionBar
+        actionBar!!.setIcon(R.mipmap.ic_launcher_foreground)
+        actionBar.setDisplayUseLogoEnabled(true)
+        actionBar.setDisplayShowHomeEnabled(true)
+
+        // get the text view to update with the message received
+        txtMessage = findViewById<TextView>(R.id.txtMessage)
+
+        // set the text view's text property to the message received
+        txtMessage.text = intent.extras?.getString("message") ?: "No message found"
+    }
+}
