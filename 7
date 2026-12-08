@@ -1,27 +1,89 @@
-console.error(`Could not save book: ${error}`);
+// Get single book by ID
+bookRoute.route('/read-book/:id').get((req, res) => {
+  Book.findById(req.params.id).then((response) => {
+    res.status(200).json(response);
+  })
+  .catch((error) => {
+    console.error(`Could not get book: ${error}`);
+  });
+});
 
-let API_URL = `${this.REST_API}/add-book`;
+// Update a book
+bookRoute.route('/update-book/:id').put((req, res) => {
+  Book.findByIdAndUpdate(req.params.id, { $set: req.body }, { new: true })
+    .then((response) => {
+      console.log('Book updated successfully.');
+      res.status(200).json(response);
+    })
+    .catch((error) => {
+      console.error(`Could not update book: ${error}`);
+
+// Get single book
+  GetBook(id: any): Observable<any> {
+    let API_URL = `${this.REST_API}/read-book/${id}`;
+    return this.httpClient.get(API_URL, { headers: this.httpHeaders })
+      .pipe(
+        map((res: any) => {
+          return res || {};
+        }),
+        catchError(this.handleError)
+      );
+  }
+
+  // Update book
+  UpdateBook(id: any, data: any): Observable<any> {
+    let API_URL = `${this.REST_API}/update-book/${id}`;
+    return this.httpClient.put(API_URL, data, { headers: this.httpHeaders })
+      .pipe(
+        catchError(this.handleError)
+      );
+  }
+
+
+import { NgModule } from '@angular/core';
+import { RouterModule, Routes } from '@angular/router';
+import { BooksListComponent } from './components/books-list/books-list.component';
+import { AddBookComponent } from './components/add-book/add-book.component';
+import { BookDetailComponent } from './components/book-detail/book-detail.component';
+
+const routes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: 'books-list' },
+  { path: 'books-list', component: BooksListComponent },
+  { path: 'add-book', component: AddBookComponent },
+  { path: 'edit-book/:id', component: BookDetailComponent },
+];
+
+@NgModule({
+  imports: [RouterModule.forRoot(routes)],
+  exports: [RouterModule]
+})
+export class AppRoutingModule { }
+
 
 import { Component, OnInit, NgZone } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { CrudService } from 'src/app/service/crud.service';
 
 @Component({
-  selector: 'app-add-book',
-  templateUrl: './add-book.component.html',
-  styleUrls: ['./add-book.component.css']
+  selector: 'app-book-detail',
+  templateUrl: './book-detail.component.html',
+  styleUrls: ['./book-detail.component.css']
 })
-export class AddBookComponent implements OnInit {
-  bookForm: FormGroup;
+export class BookDetailComponent implements OnInit {
+  getId: any;
+  updateForm: FormGroup;
 
   constructor(
     public formBuilder: FormBuilder,
     private router: Router,
     private ngZone: NgZone,
+    private activatedRoute: ActivatedRoute,
     private crudService: CrudService
   ) {
-    this.bookForm = this.formBuilder.group({
+    this.getId = this.activatedRoute.snapshot.paramMap.get('id');
+
+    this.updateForm = this.formBuilder.group({
       isbn: [''],
       title: [''],
       author: [''],
@@ -29,18 +91,84 @@ export class AddBookComponent implements OnInit {
       published_year: [''],
       publisher: ['']
     });
+
+    this.crudService.GetBook(this.getId).subscribe(res => {
+      this.updateForm.setValue({
+        isbn: res['isbn'],
+        title: res['title'],
+        author: res['author'],
+        description: res['description'],
+        published_year: res['published_year'],
+        publisher: res['publisher']
+      });
+    });
   }
 
   ngOnInit(): void { }
 
-  onSubmit(): any {
-    this.crudService.AddBook(this.bookForm.value)
+  onUpdate(): any {
+    this.crudService.UpdateBook(this.getId, this.updateForm.value)
       .subscribe({
         next: () => {
-          console.log('Data added successfully!');
+          console.log('Book updated successfully!');
           this.ngZone.run(() => this.router.navigateByUrl('/books-list'));
         },
         error: (err) => console.log(err)
       });
   }
 }
+
+
+
+
+<div class="row justify-content-center mt-5">
+  <div class="col-md-4">
+    <form [formGroup]="updateForm" (ngSubmit)="onUpdate()">
+      <div class="form-group">
+        <label>ISBN</label>
+        <input class="form-control" type="text" formControlName="isbn" required>
+      </div>
+
+      <div class="form-group">
+        <label>Title</label>
+        <input class="form-control" type="text" formControlName="title" required>
+      </div>
+
+      <div class="form-group">
+        <label>Author</label>
+        <input class="form-control" type="text" formControlName="author" required>
+      </div>
+
+      <div class="form-group">
+        <label>Description</label>
+        <input class="form-control" type="text" formControlName="description" required>
+      </div>
+
+      <div class="form-group">
+        <label>Published Year</label>
+        <input class="form-control" type="text" formControlName="published_year" required>
+      </div>
+
+      <div class="form-group">
+        <label>Publisher</label>
+        <input class="form-control" type="text" formControlName="publisher" required>
+      </div>
+
+      <div class="form-group">
+        <button class="btn btn-primary btn-block" type="submit">Update Book</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+
+  <th scope="col">Action</th>
+
+
+
+
+
+<td class="text-center">
+  <button class="btn btn-sm btn-primary" routerLink="/edit-book/{{book._id}}">Edit</button>
+</td>
