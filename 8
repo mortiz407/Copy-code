@@ -1,0 +1,246 @@
+import { NgModule } from '@angular/core';
+import { RouterModule, Routes } from '@angular/router';
+import { HomeComponent } from './home/home.component';
+
+const routes: Routes = [
+  { path: '', component: HomeComponent }
+];
+
+@NgModule({
+  imports: [RouterModule.forRoot(routes)],
+  exports: [RouterModule]
+})
+export class AppRoutingModule { }
+
+
+
+<router-outlet></router-outlet>
+
+
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.component.html',
+  styleUrls: ['./app.component.css']
+})
+export class AppComponent {
+}
+
+
+
+import { TestBed } from '@angular/core/testing';
+import { RouterTestingModule } from '@angular/router/testing';
+import { AppComponent } from './app.component';
+
+describe('AppComponent', () => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [
+        RouterTestingModule
+      ],
+      declarations: [
+        AppComponent
+      ],
+    }).compileComponents();
+  });
+
+  it('should create the app', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    const app = fixture.componentInstance;
+    expect(app).toBeTruthy();
+  });
+});
+
+
+
+
+import { TestBed } from '@angular/core/testing';
+import { UsersService } from './users.service';
+import { of } from 'rxjs';
+
+describe('UsersService', () => {
+  let service: UsersService;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(UsersService);
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+
+  describe('all', () => {
+    it('should return a collection of users', () => {
+      const userResponse = [
+        {
+          id: '1',
+          name: 'Jane',
+          role: 'Designer',
+          pokemon: 'Blastoise'
+        },
+        {
+          id: '2',
+          name: 'Bob',
+          role: 'Developer',
+          pokemon: 'Charizard'
+        }
+      ];
+      let response: any;
+      spyOn(service, 'all').and.returnValue(of(userResponse));
+
+      service.all().subscribe(res => {
+        response = res;
+      });
+
+      expect(response).toEqual(userResponse);
+    });
+  });
+});
+
+
+
+
+import { Injectable } from '@angular/core';
+import { Observable, of } from 'rxjs';
+
+export type User = {
+  id: string;
+  name: string;
+  role: string;
+  pokemon: string;
+};
+
+@Injectable({
+  providedIn: 'root'
+})
+export class UsersService {
+  users: Array<User> = [
+    {
+      id: '1',
+      name: 'Jane',
+      role: 'Designer',
+      pokemon: 'Blastoise'
+    },
+    {
+      id: '2',
+      name: 'Bob',
+      role: 'Developer',
+      pokemon: 'Charizard'
+    },
+    {
+      id: '3',
+      name: 'Jim',
+      role: 'Developer',
+      pokemon: 'Venusaur'
+    },
+    {
+      id: '4',
+      name: 'Adam',
+      role: 'Designer',
+      pokemon: 'Yoshi'
+    }
+  ];
+
+  constructor() { }
+
+  all(): Observable<Array<User>> {
+    return of(this.users);
+  }
+}
+
+
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>AngularTesting</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bulma/0.7.1/css/bulma.min.css">
+  <script defer src="https://use.fontawesome.com/releases/v5.1.0/js/all.js"></script>
+</head>
+<body>
+  <app-root></app-root>
+</body>
+</html>
+
+
+
+
+import { Component, OnInit } from '@angular/core';
+import { User, UsersService } from '../services/users/users.service';
+
+@Component({
+  selector: 'app-home',
+  templateUrl: './home.component.html',
+  styleUrls: ['./home.component.css']
+})
+export class HomeComponent implements OnInit {
+  users = new Array<User>();
+
+  constructor(private usersService: UsersService) { }
+
+  ngOnInit() {
+    this.usersService.all().subscribe(res => {
+      this.users = res;
+    });
+  }
+}
+
+
+
+
+<section class="section is-small">
+  <div class="container">
+    <div class="columns">
+      <div class="column" *ngFor="let user of users">
+        <div class="box">
+          <div class="content">
+            <p class="has-text-centered is-size-5">
+              {{user.name}}
+            </p>
+            <ul>
+              <li><strong>Role: </strong> {{user.role}}</li>
+              <li><strong>Pokemon: </strong>{{user.pokemon}}</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+describe('findOne', () => {
+    it('should return a single user', () => {
+      const userResponse = {
+        id: '2',
+        name: 'Bob',
+        role: 'Developer',
+        pokemon: 'Charizard'
+      };
+      let response: any;
+      spyOn(service, 'findOne').and.returnValue(of(userResponse));
+
+      service.findOne('2').subscribe(res => {
+        response = res;
+      });
+
+      expect(response).toEqual(userResponse);
+    });
+  });
+
+
+
+findOne(id: string): Observable<any> {
+    var user = this.users.find((u: User) => {
+      return u.id === id;
+    });
+    return of(user);
+  }
+  
